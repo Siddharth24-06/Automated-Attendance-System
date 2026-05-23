@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Enhanced Registration Form</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      background: linear-gradient(135deg, #e0f7fa, #fff3e0);
+      font-family: 'Segoe UI', sans-serif;
+      padding: 20px;
+    }
+
+    .container {
+      max-width: 450px;
+      margin: auto;
+      background: #fff;
+      padding: 30px;
+      border-radius: 20px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+      transition: all 0.3s ease;
+    }
+
+    h2 {
+      text-align: center;
+      margin-bottom: 25px;
+      color: #00796b;
+    }
+
+    label {
+      font-weight: 600;
+      margin-top: 15px;
+      display: block;
+    }
+
+    .input-group {
+      position: relative;
+      margin-top: 5px;
+    }
+
+    input {
+      width: 100%;
+      padding: 10px 12px;
+      border: 2px solid #ccc;
+      border-radius: 8px;
+      transition: border-color 0.3s;
+      font-size: 15px;
+    }
+
+    input:focus {
+      border-color: #00796b;
+      outline: none;
+    }
+
+    .error {
+      color: red;
+      font-size: 13px;
+      margin-top: 5px;
+      display: none;
+    }
+
+    .input-group.valid input {
+      border-color: #4caf50;
+    }
+
+    .input-group.invalid input {
+      border-color: red;
+    }
+
+    .toggle-password {
+      position: absolute;
+      right: 10px;
+      top: 10px;
+      cursor: pointer;
+      font-size: 14px;
+      user-select: none;
+      color: #666;
+    }
+
+    button {
+      width: 100%;
+      padding: 12px;
+      margin-top: 25px;
+      background-color: #00796b;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-size: 16px;
+      cursor: pointer;
+      transition: background-color 0.3s;
+    }
+
+    button:hover {
+      background-color: #004d40;
+    }
+
+    .success-msg {
+      text-align: center;
+      margin-top: 20px;
+      color: green;
+      font-weight: bold;
+      display: none;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <h2>Register Now</h2>
+    <form id="regForm" onsubmit="return validateForm()">
+      <label for="name">Name:</label>
+      <div class="input-group" id="nameGroup">
+        <input type="text" id="name" name="name" placeholder="Your full name">
+        <div class="error" id="nameError">Only alphabets and spaces allowed.</div>
+      </div>
+
+      <label for="age">Age:</label>
+      <div class="input-group" id="ageGroup">
+        <input type="number" id="age" name="age" placeholder="Between 18 and 60">
+        <div class="error" id="ageError">Age must be between 18 and 60.</div>
+      </div>
+
+      <label for="email">Email:</label>
+      <div class="input-group" id="emailGroup">
+        <input type="email" id="email" name="email" placeholder="example@email.com">
+        <div class="error" id="emailError">Enter a valid email address.</div>
+      </div>
+
+      <label for="pincode">PIN Code:</label>
+      <div class="input-group" id="pinGroup">
+        <input type="text" id="pincode" name="pincode" placeholder="6-digit PIN">
+        <div class="error" id="pinError">PIN must be 6 digits only.</div>
+      </div>
+
+      <label for="password">Password:</label>
+      <div class="input-group" id="passGroup">
+        <input type="password" id="password" name="password" placeholder="Min 8 characters">
+        <span class="toggle-password" onclick="togglePassword()">👁️</span>
+        <div class="error" id="passError">
+          Must contain 8+ characters, upper/lowercase, number & special character.
+        </div>
+      </div>
+
+      <button type="submit">Submit</button>
+      <div class="success-msg" id="successMsg">✅ Registration successful!</div>
+    </form>
+  </div>
+
+  <script>
+    function togglePassword() {
+      const pass = document.getElementById("password");
+      pass.type = pass.type === "password" ? "text" : "password";
+    }
+
+    function setValidation(id, valid) {
+      const group = document.getElementById(id + "Group");
+      const error = document.getElementById(id + "Error");
+      if (valid) {
+        group.classList.add("valid");
+        group.classList.remove("invalid");
+        error.style.display = "none";
+      } else {
+        group.classList.add("invalid");
+        group.classList.remove("valid");
+        error.style.display = "block";
+      }
+    }
+
+    function validateForm() {
+      let valid = true;
+
+      const name = document.getElementById("name").value.trim();
+      const age = parseInt(document.getElementById("age").value.trim());
+      const email = document.getElementById("email").value.trim();
+      const pincode = document.getElementById("pincode").value.trim();
+      const password = document.getElementById("password").value;
+
+      // Name
+      const nameValid = /^[A-Za-z\s]+$/.test(name);
+      setValidation("name", nameValid);
+      valid &= nameValid;
+
+      // Age
+      const ageValid = age >= 18 && age <= 60;
+      setValidation("age", ageValid);
+      valid &= ageValid;
+
+      // Email
+      const emailValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+      setValidation("email", emailValid);
+      valid &= emailValid;
+
+      // PIN
+      const pinValid = /^\d{6}$/.test(pincode);
+      setValidation("pin", pinValid);
+      valid &= pinValid;
+
+      // Password
+      const passValid = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[\W_]).{8,}$/.test(password);
+      setValidation("pass", passValid);
+      valid &= passValid;
+
+      // Show success message
+      if (valid) {
+        document.getElementById("successMsg").style.display = "block";
+        setTimeout(() => {
+          document.getElementById("regForm").reset();
+          document.getElementById("successMsg").style.display = "none";
+          document.querySelectorAll(".input-group").forEach(g => g.classList.remove("valid"));
+        }, 3000);
+      }
+
+      return false; // Prevent actual submission
+    }
+  </script>
+</body>
+</html>
